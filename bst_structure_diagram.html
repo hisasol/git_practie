@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>A2 Lost Item Registry - BST データ構造図解</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Courier New', monospace; background: #0f1117; color: #e0e0e0; padding: 24px; }
+  h1 { color: #7ecfff; font-size: 1.4em; margin-bottom: 6px; }
+  h2 { color: #a8d8a8; font-size: 1.1em; margin: 20px 0 8px; border-left: 3px solid #a8d8a8; padding-left: 8px; }
+  h3 { color: #f0c060; font-size: 0.95em; margin: 12px 0 6px; }
+  .subtitle { color: #888; font-size: 0.85em; margin-bottom: 24px; }
+
+  /* ── Section cards ── */
+  .card { background: #1a1d27; border: 1px solid #2e3347; border-radius: 8px; padding: 18px; margin-bottom: 20px; }
+
+  /* ── Struct boxes ── */
+  .struct-grid { display: flex; gap: 16px; flex-wrap: wrap; }
+  .struct-box { border: 2px solid #4a90d9; border-radius: 6px; min-width: 200px; }
+  .struct-box.green  { border-color: #5cb85c; }
+  .struct-box.orange { border-color: #e8904a; }
+  .struct-box.purple { border-color: #9b59b6; }
+  .struct-header { padding: 6px 12px; font-weight: bold; font-size: 0.8em; letter-spacing: 0.05em; }
+  .struct-box .struct-header    { background: #1e3a5f; color: #7ecfff; }
+  .struct-box.green .struct-header  { background: #1e3d1e; color: #5cb85c; }
+  .struct-box.orange .struct-header { background: #3d2a1e; color: #e8904a; }
+  .struct-box.purple .struct-header { background: #2d1e3d; color: #9b59b6; }
+  .struct-field { padding: 4px 12px; font-size: 0.78em; border-top: 1px solid #2e3347; }
+  .field-type { color: #7ecfff; }
+  .field-name { color: #e0e0e0; }
+  .field-arr  { color: #f0c060; }
+  .field-note { color: #888; font-size: 0.72em; margin-left: 4px; }
+
+  /* ── Key insight box ── */
+  .insight { background: #1e2a1e; border: 2px solid #5cb85c; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; }
+  .insight h3 { color: #5cb85c; margin-bottom: 8px; }
+  .insight p  { font-size: 0.85em; line-height: 1.7; }
+  .highlight  { color: #f0c060; font-weight: bold; }
+  .highlight2 { color: #ff7f7f; font-weight: bold; }
+
+  /* ── Memory layout diagram ── */
+  .mem-diagram { overflow-x: auto; }
+  .mem-row { display: flex; align-items: stretch; margin-bottom: 10px; gap: 4px; }
+  .mem-label { width: 130px; min-width: 130px; color: #888; font-size: 0.75em; display: flex; align-items: center; }
+  .mem-cell { border: 1px solid #3a4a5a; padding: 5px 8px; font-size: 0.72em; text-align: center; min-width: 60px; border-radius: 3px; }
+  .mem-cell.uid    { background: #1e2a3d; color: #7ecfff; border-color: #4a90d9; }
+  .mem-cell.item   { background: #2d1e3d; color: #b07fd4; border-color: #9b59b6; }
+  .mem-cell.left   { background: #3d2a1e; color: #e8904a; border-color: #e8904a; }
+  .mem-cell.right  { background: #1e3d1e; color: #5cb85c; border-color: #5cb85c; }
+  .mem-cell.arr5   { min-width: 280px; text-align: left; }
+  .arr-slots { display: flex; gap: 2px; }
+  .slot { border: 1px solid; border-radius: 2px; padding: 3px 5px; font-size: 0.68em; text-align: center; min-width: 52px; }
+  .slot.uid-s   { border-color: #4a90d9; color: #7ecfff; background: #0f1e33; }
+  .slot.owner-s { border-color: #e8904a; color: #e8904a; background: #2a1500; }
+  .slot.desc-s  { border-color: #9b59b6; color: #b07fd4; background: #1a0a2a; }
+  .slot.loc-s   { border-color: #5cb85c; color: #5cb85c; background: #0a1e0a; }
+  .slot.stat-s  { border-color: #e06060; color: #e06060; background: #2a0a0a; }
+
+  /* ── 5-tree visual ── */
+  .trees-container { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+  .tree-panel { min-width: 180px; background: #13161f; border: 1px solid #2e3347; border-radius: 6px; padding: 12px; }
+  .tree-panel.uid-t   { border-color: #4a90d9; }
+  .tree-panel.own-t   { border-color: #e8904a; }
+  .tree-panel.desc-t  { border-color: #9b59b6; }
+  .tree-panel.loc-t   { border-color: #5cb85c; }
+  .tree-panel.stat-t  { border-color: #e06060; }
+  .tree-title { font-size: 0.72em; font-weight: bold; text-align: center; margin-bottom: 10px; padding: 3px; border-radius: 3px; }
+  .uid-t  .tree-title { color: #7ecfff; background: #1e3a5f; }
+  .own-t  .tree-title { color: #e8904a; background: #3d2a1e; }
+  .desc-t .tree-title { color: #b07fd4; background: #2d1e3d; }
+  .loc-t  .tree-title { color: #5cb85c; background: #1e3d1e; }
+  .stat-t .tree-title { color: #e06060; background: #3d1e1e; }
+
+  /* tree node SVG wrapper */
+  .tree-svg { width: 100%; }
+
+  /* ── Example table ── */
+  table { border-collapse: collapse; width: 100%; font-size: 0.78em; margin-top: 8px; }
+  th { background: #1e2a3d; color: #7ecfff; padding: 6px 10px; text-align: left; border: 1px solid #2e3347; }
+  td { padding: 5px 10px; border: 1px solid #2e3347; }
+  tr:nth-child(even) { background: #161921; }
+  .uid-col   { color: #7ecfff; }
+  .own-col   { color: #e8904a; }
+  .desc-col  { color: #b07fd4; }
+  .loc-col   { color: #5cb85c; }
+  .stat-col  { color: #e06060; }
+
+  /* ── Index mapping ── */
+  .index-map { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .index-chip { padding: 4px 10px; border-radius: 12px; font-size: 0.75em; font-weight: bold; }
+  .i0 { background: #1e3a5f; color: #7ecfff; border: 1px solid #4a90d9; }
+  .i1 { background: #3d2a1e; color: #e8904a; border: 1px solid #e8904a; }
+  .i2 { background: #2d1e3d; color: #b07fd4; border: 1px solid #9b59b6; }
+  .i3 { background: #1e3d1e; color: #5cb85c; border: 1px solid #5cb85c; }
+  .i4 { background: #3d1e1e; color: #e06060; border: 1px solid #e06060; }
+
+  .arrow { color: #888; }
+  .code { background: #0d0f17; border: 1px solid #2e3347; border-radius: 4px; padding: 10px 14px; font-size: 0.78em; line-height: 1.8; margin-top: 8px; }
+  .kw  { color: #c792ea; }
+  .ty  { color: #7ecfff; }
+  .cm  { color: #546e7a; }
+  .nm  { color: #f0c060; }
+  .op  { color: #89ddff; }
+
+  .flow-steps { counter-reset: step; }
+  .step { counter-increment: step; display: flex; gap: 12px; margin-bottom: 10px; font-size: 0.82em; line-height: 1.6; }
+  .step::before { content: counter(step); background: #4a90d9; color: white; border-radius: 50%; min-width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.75em; font-weight: bold; flex-shrink: 0; margin-top: 1px; }
+
+  footer { color: #444; font-size: 0.7em; margin-top: 24px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>COMP10002 A2 — Lost Item Registry: BST データ構造 完全図解</h1>
+<p class="subtitle">「なぜ left_arr[5] と right_arr[5] があるのか？」を視覚的に理解する</p>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="insight">
+  <h3>💡 この課題の核心アイデア（まずここを読む）</h3>
+  <p>
+    通常のBSTなら <span class="highlight">left, right の2本のポインタ</span>だけ。<br>
+    この課題では属性ごとにソート済みのBSTが <span class="highlight">5本</span> 必要（UID, owner, description, location, status）。<br>
+    <br>
+    <span class="highlight2">愚直な実装</span>: 5本のBSTを別々のノードで作る → アイテムごとに5個のノードを malloc → <span class="highlight2">メモリ5倍</span><br>
+    <span class="highlight">この課題の実装</span>: ノードは <span class="highlight">1個だけ</span> malloc して、そのノードに <span class="highlight">left_arr[5] と right_arr[5]</span> を持たせる。<br>
+    &nbsp;&nbsp;&nbsp;→ インデックス0を使えばUID-BST、インデックス1を使えばowner-BST、…として <span class="highlight">同じノードが5本のBSTに同時参加</span>。
+  </p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2>① 構造体の定義と役割</h2>
+<div class="card">
+  <div class="struct-grid">
+
+    <!-- item_t -->
+    <div class="struct-box green">
+      <div class="struct-header">item_t &nbsp;— アイテムデータ</div>
+      <div class="struct-field"><span class="field-type">int</span> <span class="field-name">uid</span><span class="field-note">// 一意ID</span></div>
+      <div class="struct-field"><span class="field-type">char*</span> <span class="field-name">owner</span><span class="field-note">// 持ち主名 (heap)</span></div>
+      <div class="struct-field"><span class="field-type">char*</span> <span class="field-name">description</span><span class="field-note">// 説明 (heap)</span></div>
+      <div class="struct-field"><span class="field-type">char*</span> <span class="field-name">location</span><span class="field-note">// 場所 (heap)</span></div>
+      <div class="struct-field"><span class="field-type">status_t</span> <span class="field-name">status</span><span class="field-note">// LOST/FOUND</span></div>
+    </div>
+
+    <!-- bst_node_t -->
+    <div class="struct-box orange">
+      <div class="struct-header">bst_node_t &nbsp;— 木のノード ★重要★</div>
+      <div class="struct-field"><span class="field-type">item_t*</span> <span class="field-name">item</span><span class="field-note">// ↑ item_t へのポインタ</span></div>
+      <div class="struct-field"><span class="field-arr">bst_node_t* left_arr[5]</span></div>
+      <div class="struct-field" style="color:#888; font-size:0.72em; padding-left:24px;">[0]=UID用左子, [1]=owner用左子, …</div>
+      <div class="struct-field"><span class="field-arr">bst_node_t* right_arr[5]</span></div>
+      <div class="struct-field" style="color:#888; font-size:0.72em; padding-left:24px;">[0]=UID用右子, [1]=owner用右子, …</div>
+    </div>
+
+    <!-- registry_t -->
+    <div class="struct-box purple">
+      <div class="struct-header">registry_t &nbsp;— レジストリ全体</div>
+      <div class="struct-field"><span class="field-type">int</span> <span class="field-name">bst_node_count</span><span class="field-note">// 総ノード数</span></div>
+      <div class="struct-field"><span class="field-arr">item_cmp_functions[5]</span></div>
+      <div class="struct-field" style="color:#888; font-size:0.72em; padding-left:24px;">各属性の比較関数ポインタ</div>
+      <div class="struct-field"><span class="field-arr">bst_node_t* bst_root_arr[5]</span></div>
+      <div class="struct-field" style="color:#888; font-size:0.72em; padding-left:24px;">5本のBSTそれぞれのroot</div>
+    </div>
+
+  </div>
+
+  <!-- Index mapping -->
+  <h3 style="margin-top:14px;">配列インデックスと属性の対応</h3>
+  <div class="index-map">
+    <span class="index-chip i0">[0] = UID</span>
+    <span class="index-chip i1">[1] = OWNER</span>
+    <span class="index-chip i2">[2] = DESCRIPTION</span>
+    <span class="index-chip i3">[3] = LOCATION</span>
+    <span class="index-chip i4">[4] = STATUS</span>
+  </div>
+  <div style="font-size:0.75em; color:#888; margin-top:8px;">
+    ※ ITEM_ID_IDX=0, ITEM_OWNER_IDX=1, ITEM_DESCRIPTION_IDX=2, ITEM_LOCATION_IDX=3, ITEM_STATUS_IDX=4
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2>② メモリ上の実際のレイアウト（1ノードの中身）</h2>
+<div class="card">
+  <p style="font-size:0.82em; color:#aaa; margin-bottom:12px;">
+    アイテムを1件 ADD すると、<code>item_t</code> 1個 + <code>bst_node_t</code> 1個だけ malloc される。<br>
+    この1個の bst_node_t が <strong style="color:#f0c060;">5本のBSTすべてに同時リンク</strong>される。
+  </p>
+
+  <div class="mem-diagram">
+    <!-- bst_node_t layout -->
+    <div class="mem-row">
+      <div class="mem-label">bst_node_t:</div>
+      <div class="mem-cell item">item *<br><span style="font-size:0.8em">→item_t</span></div>
+      <div class="mem-cell left arr5">
+        <div style="font-size:0.7em; color:#888; margin-bottom:3px;">left_arr[5]</div>
+        <div class="arr-slots">
+          <div class="slot uid-s">[0]<br>UID左子</div>
+          <div class="slot owner-s">[1]<br>OWN左子</div>
+          <div class="slot desc-s">[2]<br>DESC左子</div>
+          <div class="slot loc-s">[3]<br>LOC左子</div>
+          <div class="slot stat-s">[4]<br>STAT左子</div>
+        </div>
+      </div>
+      <div class="mem-cell right arr5">
+        <div style="font-size:0.7em; color:#888; margin-bottom:3px;">right_arr[5]</div>
+        <div class="arr-slots">
+          <div class="slot uid-s">[0]<br>UID右子</div>
+          <div class="slot owner-s">[1]<br>OWN右子</div>
+          <div class="slot desc-s">[2]<br>DESC右子</div>
+          <div class="slot loc-s">[3]<br>LOC右子</div>
+          <div class="slot stat-s">[4]<br>STAT右子</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- item_t layout -->
+    <div class="mem-row" style="margin-top:16px;">
+      <div class="mem-label">item_t:</div>
+      <div class="mem-cell uid">uid<br><span style="font-size:0.8em">(int)</span></div>
+      <div class="mem-cell item">owner*<br><span style="font-size:0.8em">→heap str</span></div>
+      <div class="mem-cell item">desc*<br><span style="font-size:0.8em">→heap str</span></div>
+      <div class="mem-cell item">location*<br><span style="font-size:0.8em">→heap str</span></div>
+      <div class="mem-cell item">status<br><span style="font-size:0.8em">(enum)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2>③ 具体例：4件のアイテムを ADD したとき</h2>
+<div class="card">
+
+  <h3>登録データ</h3>
+  <table>
+    <tr>
+      <th>uid</th><th>owner</th><th>description</th><th>location</th><th>status</th>
+    </tr>
+    <tr>
+      <td class="uid-col">30</td>
+      <td class="own-col">Alice</td>
+      <td class="desc-col">Umbrella</td>
+      <td class="loc-col">Library</td>
+      <td class="stat-col">LOST</td>
+    </tr>
+    <tr>
+      <td class="uid-col">10</td>
+      <td class="own-col">Charlie</td>
+      <td class="desc-col">Laptop</td>
+      <td class="loc-col">Cafe</td>
+      <td class="stat-col">FOUND</td>
+    </tr>
+    <tr>
+      <td class="uid-col">50</td>
+      <td class="own-col">Bob</td>
+      <td class="desc-col">Bottle</td>
+      <td class="loc-col">Gym</td>
+      <td class="stat-col">LOST</td>
+    </tr>
+    <tr>
+      <td class="uid-col">20</td>
+      <td class="own-col">Alice</td>
+      <td class="desc-col">Keys</td>
+      <td class="loc-col">Library</td>
+      <td class="stat-col">FOUND</td>
+    </tr>
+  </table>
+
+  <h3 style="margin-top:16px;">5本のBST（同じノードを違う順序でリンク）</h3>
+  <p style="font-size:0.78em; color:#aaa; margin-bottom:10px;">
+    各ノードの中の「箱」はアイテムデータ。木の<strong>並び順</strong>だけが属性ごとに異なる。
+  </p>
+
+  <div class="trees-container">
+
+    <!-- UID BST -->
+    <div class="tree-panel uid-t">
+      <div class="tree-title">BST [0] — UID順</div>
+      <svg viewBox="0 0 160 180" class="tree-svg">
+        <!-- root=30 -->
+        <rect x="55" y="5" width="50" height="28" rx="4" fill="#1e3a5f" stroke="#4a90d9" stroke-width="1.5"/>
+        <text x="80" y="23" text-anchor="middle" font-size="12" fill="#7ecfff" font-family="monospace">uid=30</text>
+        <!-- left=10 -->
+        <rect x="10" y="65" width="50" height="28" rx="4" fill="#1e3a5f" stroke="#4a90d9" stroke-width="1.5"/>
+        <text x="35" y="83" text-anchor="middle" font-size="12" fill="#7ecfff" font-family="monospace">uid=10</text>
+        <!-- right=50 -->
+        <rect x="100" y="65" width="50" height="28" rx="4" fill="#1e3a5f" stroke="#4a90d9" stroke-width="1.5"/>
+        <text x="125" y="83" text-anchor="middle" font-size="12" fill="#7ecfff" font-family="monospace">uid=50</text>
+        <!-- 10→20 right -->
+        <rect x="40" y="130" width="50" height="28" rx="4" fill="#1e3a5f" stroke="#4a90d9" stroke-width="1.5"/>
+        <text x="65" y="148" text-anchor="middle" font-size="12" fill="#7ecfff" font-family="monospace">uid=20</text>
+        <!-- lines -->
+        <line x1="68" y1="33" x2="40" y2="65" stroke="#4a90d9" stroke-width="1.2"/>
+        <line x1="92" y1="33" x2="120" y2="65" stroke="#4a90d9" stroke-width="1.2"/>
+        <line x1="55" y1="93" x2="65" y2="130" stroke="#4a90d9" stroke-width="1.2"/>
+        <!-- labels -->
+        <text x="80" y="175" text-anchor="middle" font-size="9" fill="#546e7a">in-order: 10,20,30,50</text>
+      </svg>
+    </div>
+
+    <!-- OWNER BST -->
+    <div class="tree-panel own-t">
+      <div class="tree-title">BST [1] — OWNER順</div>
+      <svg viewBox="0 0 160 180" class="tree-svg">
+        <!-- root=30(Alice) inserted first -->
+        <rect x="55" y="5" width="50" height="28" rx="4" fill="#3d2a1e" stroke="#e8904a" stroke-width="1.5"/>
+        <text x="80" y="23" text-anchor="middle" font-size="11" fill="#e8904a" font-family="monospace">Alice(30)</text>
+        <!-- 10=Charlie → right of Alice -->
+        <rect x="100" y="65" width="50" height="28" rx="4" fill="#3d2a1e" stroke="#e8904a" stroke-width="1.5"/>
+        <text x="125" y="83" text-anchor="middle" font-size="11" fill="#e8904a" font-family="monospace">Charlie(10)</text>
+        <!-- 50=Bob → right of Alice, left of Charlie -->
+        <rect x="55" y="125" width="50" height="28" rx="4" fill="#3d2a1e" stroke="#e8904a" stroke-width="1.5"/>
+        <text x="80" y="143" text-anchor="middle" font-size="11" fill="#e8904a" font-family="monospace">Bob(50)</text>
+        <!-- 20=Alice → left of root -->
+        <rect x="5" y="65" width="50" height="28" rx="4" fill="#3d2a1e" stroke="#e8904a" stroke-width="1.5"/>
+        <text x="30" y="83" text-anchor="middle" font-size="11" fill="#e8904a" font-family="monospace">Alice(20)</text>
+        <!-- lines -->
+        <line x1="68" y1="33" x2="35" y2="65" stroke="#e8904a" stroke-width="1.2"/>
+        <line x1="92" y1="33" x2="120" y2="65" stroke="#e8904a" stroke-width="1.2"/>
+        <line x1="110" y1="93" x2="90" y2="125" stroke="#e8904a" stroke-width="1.2"/>
+        <!-- label -->
+        <text x="80" y="175" text-anchor="middle" font-size="9" fill="#546e7a">in-order: Alice×2,Bob,Charlie</text>
+      </svg>
+    </div>
+
+    <!-- DESC BST -->
+    <div class="tree-panel desc-t">
+      <div class="tree-title">BST [2] — DESCRIPTION順</div>
+      <svg viewBox="0 0 160 180" class="tree-svg">
+        <rect x="50" y="5" width="60" height="28" rx="4" fill="#2d1e3d" stroke="#9b59b6" stroke-width="1.5"/>
+        <text x="80" y="23" text-anchor="middle" font-size="11" fill="#b07fd4" font-family="monospace">Umbrella(30)</text>
+        <rect x="90" y="65" width="60" height="28" rx="4" fill="#2d1e3d" stroke="#9b59b6" stroke-width="1.5"/>
+        <text x="120" y="83" text-anchor="middle" font-size="10" fill="#b07fd4" font-family="monospace">— (none)</text>
+        <rect x="5" y="65" width="60" height="28" rx="4" fill="#2d1e3d" stroke="#9b59b6" stroke-width="1.5"/>
+        <text x="35" y="78" text-anchor="middle" font-size="10" fill="#b07fd4" font-family="monospace">Laptop(10)</text>
+        <text x="35" y="89" text-anchor="middle" font-size="9" fill="#546e7a">&lt;Umbrella</text>
+        <rect x="5" y="120" width="60" height="28" rx="4" fill="#2d1e3d" stroke="#9b59b6" stroke-width="1.5"/>
+        <text x="35" y="133" text-anchor="middle" font-size="10" fill="#b07fd4" font-family="monospace">Keys(20)</text>
+        <text x="35" y="144" text-anchor="middle" font-size="9" fill="#546e7a">&gt;Laptop</text>
+        <line x1="68" y1="33" x2="35" y2="65" stroke="#9b59b6" stroke-width="1.2"/>
+        <line x1="35" y1="93" x2="35" y2="120" stroke="#9b59b6" stroke-width="1.2"/>
+        <text x="80" y="175" text-anchor="middle" font-size="9" fill="#546e7a">in-order: Bottle,Keys,Laptop,Umbrella</text>
+        <!-- Bottle -->
+        <rect x="5" y="5" width="40" height="20" rx="3" fill="#2d1e3d" stroke="#9b59b6" stroke-width="1" opacity="0.6"/>
+        <text x="25" y="18" text-anchor="middle" font-size="8" fill="#b07fd4">Bottle(50)</text>
+        <line x1="20" y1="25" x2="20" y2="65" stroke="#9b59b6" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <text x="80" y="175" text-anchor="middle" font-size="8" fill="#546e7a">Bottle,Keys,Laptop,Umbrella</text>
+      </svg>
+    </div>
+
+    <!-- LOCATION BST -->
+    <div class="tree-panel loc-t">
+      <div class="tree-title">BST [3] — LOCATION順</div>
+      <svg viewBox="0 0 160 180" class="tree-svg">
+        <rect x="50" y="5" width="60" height="28" rx="4" fill="#1e3d1e" stroke="#5cb85c" stroke-width="1.5"/>
+        <text x="80" y="18" text-anchor="middle" font-size="11" fill="#5cb85c" font-family="monospace">Library(30)</text>
+        <text x="80" y="28" text-anchor="middle" font-size="9" fill="#546e7a">(first added)</text>
+        <!-- Cafe=left(C&lt;L) -->
+        <rect x="5" y="65" width="55" height="28" rx="4" fill="#1e3d1e" stroke="#5cb85c" stroke-width="1.5"/>
+        <text x="32" y="83" text-anchor="middle" font-size="11" fill="#5cb85c" font-family="monospace">Cafe(10)</text>
+        <!-- Gym=right of Library -->
+        <rect x="95" y="65" width="55" height="28" rx="4" fill="#1e3d1e" stroke="#5cb85c" stroke-width="1.5"/>
+        <text x="122" y="83" text-anchor="middle" font-size="11" fill="#5cb85c" font-family="monospace">Gym(50)</text>
+        <!-- Library(20) right of Cafe, left of Gym -->
+        <rect x="45" y="125" width="65" height="28" rx="4" fill="#1e3d1e" stroke="#5cb85c" stroke-width="1.5"/>
+        <text x="77" y="143" text-anchor="middle" font-size="11" fill="#5cb85c" font-family="monospace">Library(20)</text>
+        <line x1="68" y1="33" x2="35" y2="65" stroke="#5cb85c" stroke-width="1.2"/>
+        <line x1="92" y1="33" x2="118" y2="65" stroke="#5cb85c" stroke-width="1.2"/>
+        <line x1="42" y1="93" x2="65" y2="125" stroke="#5cb85c" stroke-width="1.2"/>
+        <text x="80" y="175" text-anchor="middle" font-size="9" fill="#546e7a">in-order: Cafe,Gym,Library×2</text>
+      </svg>
+    </div>
+
+    <!-- STATUS BST -->
+    <div class="tree-panel stat-t">
+      <div class="tree-title">BST [4] — STATUS順</div>
+      <svg viewBox="0 0 160 180" class="tree-svg">
+        <!-- FOUND=0, LOST=1 (enum順) -->
+        <rect x="50" y="5" width="60" height="28" rx="4" fill="#3d1e1e" stroke="#e06060" stroke-width="1.5"/>
+        <text x="80" y="18" text-anchor="middle" font-size="11" fill="#e06060" font-family="monospace">LOST(30)</text>
+        <text x="80" y="28" text-anchor="middle" font-size="9" fill="#546e7a">(root)</text>
+        <!-- FOUND &lt; LOST -->
+        <rect x="5" y="65" width="65" height="28" rx="4" fill="#3d1e1e" stroke="#e06060" stroke-width="1.5"/>
+        <text x="37" y="83" text-anchor="middle" font-size="11" fill="#e06060" font-family="monospace">FOUND(10)</text>
+        <!-- LOST(50) right -->
+        <rect x="90" y="65" width="60" height="28" rx="4" fill="#3d1e1e" stroke="#e06060" stroke-width="1.5"/>
+        <text x="120" y="83" text-anchor="middle" font-size="11" fill="#e06060" font-family="monospace">LOST(50)</text>
+        <!-- FOUND(20) right of FOUND(10) -->
+        <rect x="25" y="125" width="65" height="28" rx="4" fill="#3d1e1e" stroke="#e06060" stroke-width="1.5"/>
+        <text x="57" y="143" text-anchor="middle" font-size="11" fill="#e06060" font-family="monospace">FOUND(20)</text>
+        <line x1="68" y1="33" x2="42" y2="65" stroke="#e06060" stroke-width="1.2"/>
+        <line x1="92" y1="33" x2="115" y2="65" stroke="#e06060" stroke-width="1.2"/>
+        <line x1="52" y1="93" x2="57" y2="125" stroke="#e06060" stroke-width="1.2"/>
+        <text x="80" y="175" text-anchor="middle" font-size="9" fill="#546e7a">in-order: FOUND×2, LOST×2</text>
+      </svg>
+    </div>
+
+  </div>
+
+  <div style="background:#1a1d27; border:1px solid #3a4a2a; border-radius:6px; padding:12px; margin-top:12px; font-size:0.8em; color:#aaa;">
+    <strong style="color:#f0c060;">★ ポイント</strong>：uid=30 のノード（Alice, Umbrella, Library, LOST）は<br>
+    メモリ上に<strong style="color:#5cb85c;">1個</strong>しか存在しないが、5本の木すべてに含まれている。<br>
+    &nbsp;&nbsp;→ UID-BSTではroot, OWNER-BSTではroot, DESC-BSTではroot, LOC-BSTではroot, STATUS-BSTではroot（たまたま最初に追加したので）
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2>④ ADD コマンドの流れ（registry_command_add の処理）</h2>
+<div class="card">
+  <div class="flow-steps">
+    <div class="step">
+      <div>
+        <strong>item_t を malloc して文字列をコピー</strong><br>
+        <code style="font-size:0.85em">item_t *item = create_item(uid, owner, desc, loc, status);</code><br>
+        <span style="color:#888">→ owner, description, location は strdup() でヒープにコピー</span>
+      </div>
+    </div>
+    <div class="step">
+      <div>
+        <strong>bst_node_t を malloc して item をセット</strong><br>
+        <code style="font-size:0.85em">bst_node_t *node = create_bst_node(item);</code><br>
+        <span style="color:#888">→ left_arr[0..4] と right_arr[0..4] はすべて NULL で初期化</span>
+      </div>
+    </div>
+    <div class="step">
+      <div>
+        <strong>5本のBSTそれぞれにノードを挿入（ループで回す）</strong><br>
+        <code style="font-size:0.85em; color:#888">for (int i = 0; i &lt; NUM_ITEM_PROPERTIES; i++) {</code><br>
+        <code style="font-size:0.85em; padding-left:16px;">bst_insert(reg, node, i);  <span style="color:#546e7a">// i番目の属性BST</span></code><br>
+        <code style="font-size:0.85em; color:#888">}</code><br>
+        <span style="color:#888">→ 各 bst_insert は reg→item_cmp_functions[i] を使って挿入位置を決定</span>
+      </div>
+    </div>
+    <div class="step">
+      <div>
+        <strong>bst_insert 内でリンクを張る（例：i=0, UID-BST）</strong><br>
+        <code style="font-size:0.85em">current->left_arr[0] = node;  <span style="color:#546e7a">// UID-BSTの左子</span></code><br>
+        <code style="font-size:0.85em">current->right_arr[0] = node; <span style="color:#546e7a">// UID-BSTの右子</span></code><br>
+        <span style="color:#888">→ 他の属性では [1], [2], [3], [4] のスロットを使う</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2>⑤ PRINT UID コマンドの動き（in-order traversal）</h2>
+<div class="card">
+  <div class="code">
+<span class="cm">// PRINT UID → reg->bst_root_arr[0] からin-order巡回</span><br>
+<span class="kw">void</span> <span class="nm">inorder</span>(<span class="ty">bst_node_t</span> *node, <span class="kw">int</span> idx) {<br>
+&nbsp;&nbsp;<span class="kw">if</span> (node == <span class="ty">NULL</span>) <span class="kw">return</span>;<br>
+&nbsp;&nbsp;<span class="nm">inorder</span>(node-><span class="op">left_arr</span>[idx], idx);   <span class="cm">// 左を先に</span><br>
+&nbsp;&nbsp;<span class="nm">print_item</span>(node-><span class="op">item</span>);              <span class="cm">// このノードを表示</span><br>
+&nbsp;&nbsp;<span class="nm">inorder</span>(node-><span class="op">right_arr</span>[idx], idx); <span class="cm">// 右を後で</span><br>
+}<br>
+<br>
+<span class="cm">// 呼び出し方（属性インデックスを渡すだけで全属性対応）</span><br>
+<span class="nm">inorder</span>(reg-><span class="op">bst_root_arr</span>[<span class="op">ITEM_ID_IDX</span>], <span class="op">ITEM_ID_IDX</span>);    <span class="cm">// UID順</span><br>
+<span class="nm">inorder</span>(reg-><span class="op">bst_root_arr</span>[<span class="op">ITEM_OWNER_IDX</span>], <span class="op">ITEM_OWNER_IDX</span>); <span class="cm">// owner順</span>
+  </div>
+  <p style="font-size:0.8em; color:#aaa; margin-top:10px;">
+    UID-BST (index=0) の in-order → <span class="uid-col">10 → 20 → 30 → 50</span>（UIDAの昇順）<br>
+    OWNER-BST (index=1) の in-order → <span class="own-col">Alice(20) → Alice(30) → Bob(50) → Charlie(10)</span>（アルファベット順）
+  </p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2>⑥ DELETE の難しさ：5本のBST全部からリンクを外す</h2>
+<div class="card">
+  <p style="font-size:0.82em; color:#aaa; margin-bottom:10px;">
+    uid=30 を DELETE するとき、このノードは5本のBST全部にリンクされているため、
+    <strong style="color:#f0c060;">5回分の削除処理</strong>が必要。
+  </p>
+  <div class="flow-steps">
+    <div class="step">
+      <div>UID-BST (i=0) から UID=30 のノードを探して削除リンク更新</div>
+    </div>
+    <div class="step">
+      <div>OWNER-BST (i=1) から 同じノードを探して削除リンク更新<br>
+      <span style="color:#888; font-size:0.88em">→ owner順のBSTなので「Alice」として検索できない（uidで一致を確認: bst_find_uid_match_and_parent）</span></div>
+    </div>
+    <div class="step">
+      <div>DESCRIPTION-BST, LOCATION-BST, STATUS-BST も同様に (i=2,3,4)</div>
+    </div>
+    <div class="step">
+      <div>全BST整理完了後、<code>free_bst_node(node)</code> → <code>free_item(item)</code> でメモリ解放</div>
+    </div>
+  </div>
+  <div style="background:#1e1a0e; border:1px solid #f0c060; border-radius:6px; padding:10px; margin-top:10px; font-size:0.8em;">
+    <strong style="color:#f0c060;">なぜ bst_find_uid_match_and_parent が必要か？</strong><br>
+    OWNER-BST はowner名でソートされているが、owner名が重複する場合（Aliceが2件）、
+    どちらが uid=30 のノードか判別するために UID で一致確認する必要がある。
+    この関数はO(n)の全探索で同一ノードを見つける。
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2>⑦ 全体まとめ図</h2>
+<div class="card">
+  <svg viewBox="0 0 700 280" style="width:100%; max-width:700px; display:block; margin:0 auto;">
+    <!-- registry_t box -->
+    <rect x="10" y="10" width="160" height="160" rx="6" fill="#1e1527" stroke="#9b59b6" stroke-width="1.5"/>
+    <text x="90" y="30" text-anchor="middle" font-size="11" fill="#b07fd4" font-weight="bold" font-family="monospace">registry_t</text>
+    <text x="90" y="48" text-anchor="middle" font-size="9" fill="#888" font-family="monospace">bst_root_arr[5]</text>
+    <!-- 5 roots -->
+    <rect x="20" y="55" width="140" height="18" rx="3" fill="#1e3a5f" stroke="#4a90d9" stroke-width="1"/>
+    <text x="90" y="67" text-anchor="middle" font-size="9" fill="#7ecfff" font-family="monospace">[0] root → (UID BST)</text>
+    <rect x="20" y="77" width="140" height="18" rx="3" fill="#3d2a1e" stroke="#e8904a" stroke-width="1"/>
+    <text x="90" y="89" text-anchor="middle" font-size="9" fill="#e8904a" font-family="monospace">[1] root → (OWNER BST)</text>
+    <rect x="20" y="99" width="140" height="18" rx="3" fill="#2d1e3d" stroke="#9b59b6" stroke-width="1"/>
+    <text x="90" y="111" text-anchor="middle" font-size="9" fill="#b07fd4" font-family="monospace">[2] root → (DESC BST)</text>
+    <rect x="20" y="121" width="140" height="18" rx="3" fill="#1e3d1e" stroke="#5cb85c" stroke-width="1"/>
+    <text x="90" y="133" text-anchor="middle" font-size="9" fill="#5cb85c" font-family="monospace">[3] root → (LOC BST)</text>
+    <rect x="20" y="143" width="140" height="18" rx="3" fill="#3d1e1e" stroke="#e06060" stroke-width="1"/>
+    <text x="90" y="155" text-anchor="middle" font-size="9" fill="#e06060" font-family="monospace">[4] root → (STAT BST)</text>
+
+    <!-- bst_node_t (one shared node) -->
+    <rect x="230" y="80" width="200" height="120" rx="6" fill="#1e2010" stroke="#f0c060" stroke-width="2"/>
+    <text x="330" y="98" text-anchor="middle" font-size="11" fill="#f0c060" font-weight="bold" font-family="monospace">bst_node_t  (1個のノード)</text>
+    <text x="330" y="114" text-anchor="middle" font-size="9" fill="#888" font-family="monospace">item *  →  item_t</text>
+
+    <!-- left_arr slots -->
+    <text x="245" y="130" font-size="8" fill="#888" font-family="monospace">left_arr:</text>
+    <rect x="245" y="133" width="30" height="14" rx="2" fill="#1e3a5f" stroke="#4a90d9" stroke-width="0.8"/>
+    <text x="260" y="143" text-anchor="middle" font-size="7" fill="#7ecfff" font-family="monospace">[0]</text>
+    <rect x="278" y="133" width="30" height="14" rx="2" fill="#3d2a1e" stroke="#e8904a" stroke-width="0.8"/>
+    <text x="293" y="143" text-anchor="middle" font-size="7" fill="#e8904a" font-family="monospace">[1]</text>
+    <rect x="311" y="133" width="30" height="14" rx="2" fill="#2d1e3d" stroke="#9b59b6" stroke-width="0.8"/>
+    <text x="326" y="143" text-anchor="middle" font-size="7" fill="#b07fd4" font-family="monospace">[2]</text>
+    <rect x="344" y="133" width="30" height="14" rx="2" fill="#1e3d1e" stroke="#5cb85c" stroke-width="0.8"/>
+    <text x="359" y="143" text-anchor="middle" font-size="7" fill="#5cb85c" font-family="monospace">[3]</text>
+    <rect x="377" y="133" width="30" height="14" rx="2" fill="#3d1e1e" stroke="#e06060" stroke-width="0.8"/>
+    <text x="392" y="143" text-anchor="middle" font-size="7" fill="#e06060" font-family="monospace">[4]</text>
+
+    <!-- right_arr slots -->
+    <text x="245" y="162" font-size="8" fill="#888" font-family="monospace">right_arr:</text>
+    <rect x="245" y="165" width="30" height="14" rx="2" fill="#1e3a5f" stroke="#4a90d9" stroke-width="0.8"/>
+    <text x="260" y="175" text-anchor="middle" font-size="7" fill="#7ecfff" font-family="monospace">[0]</text>
+    <rect x="278" y="165" width="30" height="14" rx="2" fill="#3d2a1e" stroke="#e8904a" stroke-width="0.8"/>
+    <text x="293" y="175" text-anchor="middle" font-size="7" fill="#e8904a" font-family="monospace">[1]</text>
+    <rect x="311" y="165" width="30" height="14" rx="2" fill="#2d1e3d" stroke="#9b59b6" stroke-width="0.8"/>
+    <text x="326" y="175" text-anchor="middle" font-size="7" fill="#b07fd4" font-family="monospace">[2]</text>
+    <rect x="344" y="165" width="30" height="14" rx="2" fill="#1e3d1e" stroke="#5cb85c" stroke-width="0.8"/>
+    <text x="359" y="175" text-anchor="middle" font-size="7" fill="#5cb85c" font-family="monospace">[3]</text>
+    <rect x="377" y="165" width="30" height="14" rx="2" fill="#3d1e1e" stroke="#e06060" stroke-width="0.8"/>
+    <text x="392" y="175" text-anchor="middle" font-size="7" fill="#e06060" font-family="monospace">[4]</text>
+
+    <!-- item_t box -->
+    <rect x="510" y="90" width="170" height="100" rx="6" fill="#0e1e14" stroke="#5cb85c" stroke-width="1.5"/>
+    <text x="595" y="108" text-anchor="middle" font-size="11" fill="#5cb85c" font-weight="bold" font-family="monospace">item_t</text>
+    <text x="595" y="124" text-anchor="middle" font-size="9" fill="#7ecfff" font-family="monospace">uid: 30</text>
+    <text x="595" y="138" text-anchor="middle" font-size="9" fill="#e8904a" font-family="monospace">owner: "Alice"</text>
+    <text x="595" y="152" text-anchor="middle" font-size="9" fill="#b07fd4" font-family="monospace">desc: "Umbrella"</text>
+    <text x="595" y="166" text-anchor="middle" font-size="9" fill="#5cb85c" font-family="monospace">loc: "Library"</text>
+    <text x="595" y="180" text-anchor="middle" font-size="9" fill="#e06060" font-family="monospace">status: LOST</text>
+
+    <!-- arrows: registry → node -->
+    <line x1="160" y1="64" x2="228" y2="130" stroke="#4a90d9" stroke-width="1" stroke-dasharray="4,2"/>
+    <line x1="160" y1="86" x2="228" y2="135" stroke="#e8904a" stroke-width="1" stroke-dasharray="4,2"/>
+    <line x1="160" y1="108" x2="228" y2="140" stroke="#9b59b6" stroke-width="1" stroke-dasharray="4,2"/>
+    <line x1="160" y1="130" x2="228" y2="145" stroke="#5cb85c" stroke-width="1" stroke-dasharray="4,2"/>
+    <line x1="160" y1="152" x2="228" y2="150" stroke="#e06060" stroke-width="1" stroke-dasharray="4,2"/>
+
+    <!-- arrow: node → item -->
+    <line x1="430" y1="130" x2="508" y2="140" stroke="#f0c060" stroke-width="1.5" marker-end="url(#arr)"/>
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L8,3 z" fill="#f0c060"/>
+      </marker>
+    </defs>
+    <text x="468" y="125" text-anchor="middle" font-size="8" fill="#f0c060" font-family="monospace">item*</text>
+
+    <!-- label -->
+    <text x="350" y="240" text-anchor="middle" font-size="10" fill="#888" font-family="monospace">↑ 全コマンド(ADD/PRINT/QUERY/DELETE/UPDATE)はすべてこの構造を操作する</text>
+    <text x="350" y="258" text-anchor="middle" font-size="9" fill="#546e7a" font-family="monospace">メモリは item_t × N個 + bst_node_t × N個 のみ（ノードの重複なし）</text>
+  </svg>
+</div>
+
+<footer>COMP10002 A2 Lost Item Registry — BST Structure Visual Guide</footer>
+
+</body>
+</html>
